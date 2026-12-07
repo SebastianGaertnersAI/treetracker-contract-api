@@ -179,6 +179,18 @@ async function saveContract(s, req, id, body) {
       contractTransition(row.status, status);
       let verification = null;
       if (status === 'signed') {
+        if (
+          (
+            await c.query(
+              "SELECT id FROM contracts.contract WHERE project_id=$1 AND grower_account_id=$2 AND status='signed' AND listed AND id<>$3 LIMIT 1",
+              [row.project_id, row.grower_account_id, row.id],
+            )
+          ).rowCount
+        )
+          throw new DomainError(
+            409,
+            'This grower already has a signed contract in this project. Complete or cancel it before signing another.',
+          );
         await c.query(
           "SELECT pg_advisory_xact_lock(hashtextextended('worker-verification:'||$1,0))",
           [row.grower_account_id],
@@ -217,6 +229,11 @@ async function saveContract(s, req, id, body) {
     return { id: row.id };
   } catch (e) {
     await c.query('ROLLBACK');
+    if (e.constraint === 'contract_one_signed_project_grower')
+      throw new DomainError(
+        409,
+        'This grower already has a signed contract in this project. Refresh before signing another.',
+      );
     throw e;
   } finally {
     c.release();
@@ -236,6 +253,33 @@ async function contractHistory(s, req, id) {
   };
 }
 exports.contractHistory = contractHistory;
+async function contractCaptures(s, req, id, q) {
+  const org = await s.organization(req, q.organizationId);
+  await s.requirePermission(req, org, 'view_contracts');
+  const contract = uuid(id);
+  if (
+    !(
+      await s.pool.query(
+        `SELECT c.id FROM contracts.contract c JOIN contracts.agreement a ON a.id=c.agreement_id
+    WHERE c.id=$1 AND c.listed AND ($2::uuid IS NULL OR a.growing_organization_id=$2)`,
+        [contract, org],
+      )
+    ).rowCount
+  )
+    throw new DomainError(404, 'Contract not found');
+  const { size, offset } = paging(q);
+  return s.page(
+    (
+      await s.pool.query(
+        `SELECT capture_id,session_id,captured_at,verified_at,allocated_at,verification_id,source,reason
+    FROM contracts.contract_capture WHERE contract_id=$1 ORDER BY captured_at,capture_id LIMIT $2 OFFSET $3`,
+        [contract, size + 1, offset],
+      )
+    ).rows,
+    size,
+  );
+}
+exports.contractCaptures = contractCaptures;
 async function agreements(s, req, q) {
   const org = await s.organization(req, q.organizationId);
   await s.requirePermission(req, org, 'view_contracts');

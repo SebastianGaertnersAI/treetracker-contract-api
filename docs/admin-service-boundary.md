@@ -49,3 +49,8 @@ Rollback must roll back compatible client/API/service deployments together; do n
 ## Evidence and limits
 
 `npm run test-admin` covers signature/issuer/client/expiry validation, forged identity headers, configured audience, role/scope rejection, lower-plan owner gates and signing through both new and legacy URLs. The admin API tests cover bearer forwarding, conflict propagation and no local fallback. Dev transaction fixtures verify agreement create/open/close, contract creation/approval/sign/complete and audit history using the owning workflow; every fixture is rolled back. The pre-existing full legacy DB/API suite was not run against a production database and is not claimed as passing. Browser testing performs no actual contract signature, worker approval or payment.
+
+
+## Contract capture attribution
+
+The contract owner also writes its own approved-capture allocation ledger. Its opt-in worker reads durable NDM approval evidence, never mutates Field Data/Treetracker ownership, and uses idempotent capture uniqueness plus quota locks. This transitional cross-domain read projection is explicit; an event/API projection can replace it later. Admin ownership corrections coordinate via a shared session advisory lock and check the read-only ledger before changing existing scope. No earnings/payment mutation boundary has been moved into the Admin API. See `contract-capture-allocation.md` for rollout order and pending financial integration.

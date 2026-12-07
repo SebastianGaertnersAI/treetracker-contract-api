@@ -2,7 +2,7 @@
 
 Development implementation, 2026-11-28. Migration: `20261128090000-project-grower-contracts`. Writes are now owned by the contract service admin workflows; the admin API forwards original bearer tokens. Legacy contract/agreement writes use these same rules. Do not deploy only the UI or only the admin API: the migration is required first.
 
-One agreement supplies shared terms to many individual contracts. Each new contract references an active `stakeholder.project`, a `treetracker.grower_account`, and an open agreement owned by the same growing organization. `capture_quota` is a positive individual quota; agreement `max_captures` supplies a form default only. The quota means approved captures. Progress/enforcement is not yet implemented: there is no reliable NDM capture-to-contract attribution in this beta.
+One agreement supplies shared terms to many individual contracts. Each new contract references an active `stakeholder.project`, a `treetracker.grower_account`, and an open agreement owned by the same growing organization. `capture_quota` is a positive individual quota; agreement `max_captures` supplies a form default only. The quota means approved captures. Approved quota attribution now uses the contract-owned ledger described in [Contract capture allocation](contract-capture-allocation.md). Reconciliation requires that migration and the enabled owning worker; it does not calculate earnings or record payments.
 
 ```mermaid
 erDiagram

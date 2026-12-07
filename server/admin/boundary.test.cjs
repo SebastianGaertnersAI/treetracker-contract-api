@@ -15,6 +15,22 @@ const { entitlement } = require('./entitlement');
 const org = '11111111-2222-4333-8444-555555555555',
   actor = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
   issuer = 'https://identity.example/realms/treetracker';
+test('allocation history hides contracts outside the signed organization scope', async () => {
+  const calls = [];
+  const pool = {
+    query: async (sql, args) => {
+      calls.push([sql, args]);
+      if (sql.startsWith('SELECT c.id FROM contracts.contract'))
+        return { rows: [], rowCount: 0 };
+      return { rows: [{ id: org, entity_id: 3488 }], rowCount: 1 };
+    },
+  };
+  const response = await http(appFor(pool))
+    .get('/admin/contracts/' + actor + '/captures')
+    .set('Authorization', 'Bearer ' + (await token({}, ['org-admin-saas'])));
+  assert.equal(response.status, 404);
+  assert(!calls.some(([sql]) => sql.includes('SELECT capture_id')));
+});
 let pair, auth;
 before(async () => {
   pair = await generateKeyPair('RS256');

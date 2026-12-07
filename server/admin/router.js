@@ -54,6 +54,10 @@ function createAdminRouter({
     route((s, r) => workflows.contractHistory(s, r, r.params.id)),
   );
   router.get(
+    '/contracts/:id/captures',
+    route((s, r) => workflows.contractCaptures(s, r, r.params.id, r.query)),
+  );
+  router.get(
     '/agreement-options',
     route((s, r) => workflows.agreementOptions(s, r, r.query)),
   );

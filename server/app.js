@@ -50,6 +50,7 @@ app.use(express.json()); // parse application/json
 // Contract administration owns its writes and independently verifies caller identity.
 const { createAdminRouter, legacyWrites } = require('./admin/router');
 const contractPool = require('./admin/database').createPool();
+require('./admin/captureAllocation').startCaptureAllocator(contractPool);
 
 app.use('/admin', createAdminRouter({ pool: contractPool }));
 app.use(legacyWrites({ pool: contractPool }));
