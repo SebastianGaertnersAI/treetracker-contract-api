@@ -64,3 +64,8 @@ Administrative project/organization corrections take the same session advisory l
 Apply the owning migration before deploying the updated owner and Admin API; the API now reads the ledger and protects allocation corrections. Update the demo lockfile to the new API/client/owner commits and rebuild those images. Existing running containers do not receive source changes automatically. No production migration or Plesk container update is performed by committing these changes.
 
 The capture ledger is not yet connected to the earnings consolidation pipeline. No money is sent, no earnings marked paid and no proof-of-payment upload is added here. Worker/person identity remains distinct from grower identity. The [payment module review](payment-module-review.md) records the separate follow-up.
+
+
+## Verification evidence
+
+Dev migration apply/rollback rehearsal passed. A synthetic outer-transaction fixture exercised matching owner/project/grower, signing-time cutoff, current approval evidence, quota overflow/replay, competing-signature uniqueness, delayed approvals and terminal-state exclusion; every fixture row was rolled back. Focused suites passed 42 Admin API tests, 18 owner tests and 5 demo configuration tests; API/client builds and changed-source lint passed. Six additional contract BDD specifications were syntax/traceability validated, not executed as browser scenarios. The updated code is not yet deployed to the running Plesk containers.

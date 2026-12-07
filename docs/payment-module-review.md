@@ -55,3 +55,5 @@ Track two separate outcomes: **capture quota fulfillment** and **financial settl
 Implementation follow-up needs independently verified current Keycloak bearer tokens (the inspected legacy middleware decodes legacy claims and relies on external gateway controls), Base/Crown and organization-scoped payment permissions, NDM identity reconciliation, exact/idempotent settlement transactions, append-only events, private evidence uploads/downloads, legacy compatibility, partial/reversed/failed payment scenarios and audit BDDs. Do not run payouts or migrate payment records as part of capture-quota attribution.
 
 Existing related backlog: [paid_at semantics](https://github.com/Greenstand/treetracker-earnings-api/issues/68) and [API specification update](https://github.com/Greenstand/treetracker-earnings-api/issues/118). Preserve the distinction between external payment date and application confirmation date.
+
+Tracking: [NDM contract settlement, payment ledger and private proof — Earnings API #121](https://github.com/Greenstand/treetracker-earnings-api/issues/121).
