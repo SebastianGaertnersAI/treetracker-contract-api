@@ -57,3 +57,7 @@ Implementation follow-up needs independently verified current Keycloak bearer to
 Existing related backlog: [paid_at semantics](https://github.com/Greenstand/treetracker-earnings-api/issues/68) and [API specification update](https://github.com/Greenstand/treetracker-earnings-api/issues/118). Preserve the distinction between external payment date and application confirmation date.
 
 Tracking: [NDM contract settlement, payment ledger and private proof — Earnings API #121](https://github.com/Greenstand/treetracker-earnings-api/issues/121).
+
+## Implementation follow-up — 8 December 2026
+
+The manual ledger and private filesystem evidence implementation is now in [Earnings API PR #122](https://github.com/Greenstand/treetracker-earnings-api/pull/122), with proxy/UI changes in Admin API #699 and Admin client #1315. It supports exact partial settlement, reservations, confirmation/failure/void/reversal audit and scoped proof upload/download. It settles existing calculated earnings only, preserving legacy earning fields. No automatic earnings generation, provider transfer or guessed worker identity migration is included. Legacy writer/CSV rollout remains a coordinated production prerequisite. The development DB migration was rehearsed/applied; payment test fixtures were rolled back and no money was sent. Plesk still requires the pinned four-service rebuild.
